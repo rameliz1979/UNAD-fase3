@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es" data-theme="light" data-font="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f5">
+  <meta name="description" content="Guía interactiva para completar la Fase 3 de Aplicaciones y Servicios Seguros: vulnerabilidades, estrategias, controles y laboratorio Wireshark.">
+  <title>Aula Segura · Fase 3</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script defer src="./assets/content.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navegación de la guía">
+      <div class="sidebar-mobile-head"><button class="button subtle" id="close-menu">Cerrar menú <span data-icon="close"></span></button></div>
+      <a class="brand" href="#inicio" aria-label="Aula Segura, inicio">
+        <span class="brand-symbol" data-icon="shield"></span>
+        <span><strong>Aula Segura<span class="brand-dot">.</span></strong><small>APRENDER. APLICAR. PROTEGER.</small></span>
+      </a>
+      <div class="course-label"><span class="eyebrow">TU ESPACIO DE TRABAJO</span><p>Aplicaciones y<br>Servicios Seguros</p><span class="course-code">219029 · Fase 3</span></div>
+      <nav class="nav-list" aria-label="Secciones">
+        <a href="#inicio" data-nav="inicio"><span data-icon="grid"></span>Vista general</a>
+        <a href="#preparacion" data-nav="preparacion"><span data-icon="monitor"></span>Antes de empezar</a>
+        <a href="#ruta/vulnerabilidades" data-nav="ruta"><span data-icon="route"></span>Paso a paso</a>
+        <a href="#laboratorio/http" data-nav="laboratorio"><span data-icon="activity"></span>Laboratorio Wireshark</a>
+        <a href="#rubrica" data-nav="rubrica"><span data-icon="award"></span>Rúbrica de evaluación</a>
+        <a href="#entrega" data-nav="entrega"><span data-icon="checklist"></span>Preparar la entrega</a>
+        <a href="#documentos" data-nav="documentos"><span data-icon="book"></span>Documentos y recursos</a>
+      </nav>
+      <div class="sidebar-progress">
+        <div class="flex-between"><strong>Tu avance personal</strong><span id="sidebar-percentage">0 %</span></div>
+        <progress id="sidebar-progress" max="100" value="0" aria-label="Avance personal">0 %</progress>
+        <p id="sidebar-completed">Empieza con el primer paso.</p>
+      </div>
+      <div class="sidebar-footer"><span data-icon="leaf"></span><p>A tu ritmo, con claridad.<br><span>Guía de estudio · REmBroG</span></p></div>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Cerrar menú" hidden></button>
+    <div class="workspace">
+      <header class="topbar">
+        <button class="icon-button menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu"></span></button>
+        <div class="breadcrumb"><span>Mi aprendizaje</span><span class="breadcrumb-slash">/</span><strong id="current-section">Vista general</strong></div>
+        <div class="search-wrap" role="search">
+          <label class="sr-only" for="global-search">Buscar en la guía</label>
+          <span data-icon="search"></span><input id="global-search" type="search" placeholder="Buscar en la guía…" autocomplete="off" aria-controls="search-results" aria-expanded="false">
+          <div class="search-results" id="search-results" aria-label="Resultados de búsqueda" hidden></div>
+        </div>
+        <div class="reading-controls" aria-label="Preferencias de lectura">
+          <button class="text-button" id="font-toggle" aria-label="Aumentar tamaño del texto" title="Cambiar tamaño del texto" aria-pressed="false">A<span>A</span></button>
+          <span class="control-divider"></span>
+          <button class="icon-button" id="theme-toggle" aria-label="Activar tema oscuro" title="Cambiar tema" aria-pressed="false"><span data-icon="moon"></span></button>
+        </div>
+      </header>
+      <main id="contenido" tabindex="-1"></main>
+      <footer class="main-footer"><span>Hecho para avanzar un paso a la vez.</span><span>Fase 3 · TecnoSYS Inc. · 2026</span></footer>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="reset-dialog" aria-labelledby="reset-title"><div class="dialog-content"><span class="dialog-icon" data-icon="refresh"></span><h2 id="reset-title">¿Borrar tu avance?</h2><p>Se borrarán las tareas marcadas, las notas y las respuestas de este navegador.</p><div class="button-row"><button class="button secondary" id="cancel-reset">Conservar mi avance</button><button class="button danger" id="confirm-reset">Borrar avance</button></div></div></dialog>
+  <noscript><div class="noscript"><h1>Activa JavaScript para usar la guía interactiva</h1><p>También puedes consultar el <a href="./PLAN_FASE_3.md">plan de trabajo</a> y los tres PDF de esta carpeta.</p></div></noscript>
+</body>
+</html>

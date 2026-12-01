@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprobación de Aula Segura</title><style>body{font:17px/1.6 system-ui;background:#f3f6f5;color:#223b35;margin:30px}h1{font-size:27px}li{margin:8px 0}.pass{color:#196b57}.fail{color:#a52d2d}iframe{border:1px solid #b7cbbf;width:1440px;height:850px;max-width:none}#frame-wrap{overflow:auto;max-width:100%}code{font-size:14px}#summary{font-weight:700}</style></head>
+<body>
+  <h1>Comprobación funcional de Aula Segura</h1>
+  <p>El entorno de prueba usa almacenamiento en memoria. No cambia el avance de la aplicación principal.</p>
+  <p id="summary" role="status">Comprobando…</p><ol id="results"></ol><div id="frame-wrap"><iframe id="app-frame" title="Aplicación bajo prueba"></iframe></div>
+  <script>
+  (async () => {
+    const results = [];
+    const errors = [];
+    const saved = new Map();
+    window.testStorage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value), removeItem: key => saved.delete(key) };
+    window.testErrors = errors;
+    const frame = document.getElementById('app-frame');
+    const wait = (ms = 80) => new Promise(resolve => setTimeout(resolve, ms));
+    const record = (name, ok, detail = '') => {
+      results.push({ name, ok, detail });
+      const item = document.createElement('li'); item.className = ok ? 'pass' : 'fail'; item.textContent = `${ok ? 'OK' : 'ERROR'} · ${name}${detail ? `: ${detail}` : ''}`; document.getElementById('results').appendChild(item);
+    };
+    const check = (name, condition, detail) => record(name, Boolean(condition), detail);
+    try {
+      const base = new URL('../', location.href).href;
+      const response = await fetch(new URL('index.html', base));
+      if (!response.ok) throw new Error('No se pudo cargar index.html. Abre esta prueba desde un servidor estático.');
+      const markup = await response.text();
+      const before = `<base href="${base}"><script>Object.defineProperty(window,'localStorage',{value:parent.testStorage});window.addEventListener('error',e=>parent.testErrors.push(e.message));window.addEventListener('unhandledrejection',e=>parent.testErrors.push(String(e.reason)));<` + '/script>';
+      const ready = new Promise(resolve => { frame.onload = resolve; });
+      frame.srcdoc = markup.replace('<head>', '<head>' + before);
+      await ready; await wait();
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      const go = async route => { win.location.hash = route; await wait(); };
+      const input = (element, value) => { element.value = value; element.dispatchEvent(new win.Event('input', { bubbles: true })); };
+      const key = 'aula-segura-fase3-v1';
+      check('Inicio renderizado sin dependencias', doc.querySelector('h1')?.textContent.includes('infraestructura segura'));
+      check('La guía contiene siete módulos y 35 tareas', win.CourseGuide.modules.length === 7 && win.CourseGuide.modules.flatMap(module => module.tasks).length === 35);
+      check('Tamaño inicial de lectura de 18 px', win.getComputedStyle(doc.documentElement).fontSize === '18px');
+      await go('preparacion');
+      check('Preparación: una VM para las dos capturas y cuatro pasos', doc.querySelector('.vm-amount strong')?.textContent === '1' && doc.querySelectorAll('[data-task]').length === 4);
+      const box = doc.querySelector('[data-task]'); box.click(); await wait(350);
+      check('Marcado de tarea y progreso', doc.getElementById('sidebar-percentage').textContent === '3 %' && JSON.parse(saved.get(key)).completed.length === 1);
+      box.click(); await wait(350);
+      check('Desmarcado de tarea', JSON.parse(saved.get(key)).completed.length === 0);
+      input(doc.querySelector('[data-note]'), 'Nota de prueba: recuperar el caso.'); await wait(350);
+      await go('ruta/vulnerabilidades');
+      check('Análisis de vulnerabilidades: cinco pasos', doc.querySelectorAll('[data-task]').length === 5);
+      await go('ruta/estrategias'); check('Estrategias: cuatro pasos', doc.querySelectorAll('[data-task]').length === 4);
+      await go('ruta/controles'); check('Controles: cuatro pasos', doc.querySelectorAll('[data-task]').length === 4);
+      await go('preparacion'); check('Notas conservadas al navegar', doc.querySelector('[data-note]').value === 'Nota de prueba: recuperar el caso.');
+      await go('laboratorio/http');
+      check('Laboratorio HTTP: seis pasos', doc.querySelectorAll('[data-task]').length === 6);
+      input(doc.getElementById('capture-interface'), 'eth0');
+      check('Comando adaptado a la interfaz', doc.querySelector('[data-capture]').textContent === 'sudo tcpdump -i eth0 -s 0 -w httpdump.pcap');
+      input(doc.getElementById('capture-interface'), 'eth0; comando');
+      check('La interfaz inválida no altera el comando', doc.getElementById('capture-interface').getAttribute('aria-invalid') === 'true' && doc.querySelector('[data-capture]').textContent.includes('-i eth0 -s'));
+      await go('laboratorio/https'); check('HTTPS: seis pasos y la misma interfaz', doc.querySelectorAll('[data-task]').length === 6 && doc.querySelector('[data-capture]').textContent === 'sudo tcpdump -i eth0 -s 0 -w httpsdump.pcap');
+      await go('laboratorio/preguntas'); check('Seis preguntas con etiquetas asociadas', doc.querySelectorAll('[data-answer]').length === 6 && [...doc.querySelectorAll('[data-answer]')].every(area => doc.querySelector(`label[for="${area.id}"]`)));
+      input(doc.querySelector('[data-answer="q1"]'), 'Observación propia de prueba.'); await wait(350);
+      await go('rubrica'); check('Rúbrica: cinco criterios que suman 100 puntos', doc.querySelectorAll('.rubric-item').length === 5 && win.CourseGuide.rubric.reduce((sum, item) => sum + item.points, 0) === 100);
+      await go('laboratorio/preguntas'); check('Respuestas conservadas al navegar', doc.querySelector('[data-answer="q1"]').value === 'Observación propia de prueba.');
+      doc.getElementById('theme-toggle').click(); check('Tema oscuro', doc.documentElement.dataset.theme === 'dark' && doc.getElementById('theme-toggle').getAttribute('aria-pressed') === 'true');
+      doc.getElementById('theme-toggle').click();
+      doc.getElementById('font-toggle').click(); check('Texto ampliado a 20 px', win.getComputedStyle(doc.documentElement).fontSize === '20px');
+      doc.getElementById('font-toggle').click(); check('Texto ampliado a 22 px', win.getComputedStyle(doc.documentElement).fontSize === '22px');
+      doc.getElementById('font-toggle').click();
+      const search = doc.getElementById('global-search'); input(search, 'maquinas virtuales'); check('Búsqueda tolerante a tildes', doc.getElementById('search-results').textContent.includes('máquinas virtuales'));
+      input(search, 'termino-inexistente-123'); check('Búsqueda sin resultados', doc.getElementById('search-results').textContent.includes('No encontramos'));
+      await go('entrega'); input(doc.getElementById('group-number'), '12abc'); check('Nombre del PDF y número de grupo', doc.querySelector('[data-filename]').textContent === 'fase 3 - grupo_12.pdf' && doc.getElementById('group-number').value === '12');
+      check('Entrega: seis pasos', doc.querySelectorAll('[data-task]').length === 6);
+      await go('documentos'); check('Los tres documentos originales están disponibles', doc.querySelectorAll('.resource-card').length === 3 && [...doc.querySelectorAll('.resource-card a')].every(link => link.getAttribute('href').startsWith('./') && link.getAttribute('href').endsWith('.pdf')));
+      check('Recursos centrados en consulta y avance personal', !doc.querySelector('[download], [data-template], [data-export], input[type="file"]') && doc.getElementById('reset-button'));
+      await go('laboratorio/preguntas'); input(doc.querySelector('[data-answer="q2"]'), '</textarea><img src=x onerror="alert(1)">');
+      await go('rubrica'); await go('laboratorio/preguntas'); check('Las respuestas se muestran como texto sin ejecutar HTML', doc.querySelector('[data-answer="q2"]').value.includes('<img') && !doc.querySelector('#contenido img'));
+      const routes = ['inicio', 'preparacion', 'ruta/vulnerabilidades', 'ruta/estrategias', 'ruta/controles', 'laboratorio/http', 'laboratorio/https', 'laboratorio/preguntas', 'rubrica', 'entrega', 'documentos'];
+      const overflow = [];
+      for (const width of [1440, 375, 320]) {
+        frame.style.width = `${width}px`; await wait();
+        for (const font of [0, 2]) {
+          while (Number(['normal', 'large', 'extra'].indexOf(doc.documentElement.dataset.font)) !== font) doc.getElementById('font-toggle').click();
+          for (const route of routes) { await go(route); if (doc.documentElement.scrollWidth > win.innerWidth + 1) overflow.push(`${width}px/${font === 2 ? 22 : 18}px/${route}: ${doc.documentElement.scrollWidth}`); }
+        }
+      }
+      check('Sin desbordamiento horizontal en 11 vistas, 3 anchos y 2 tamaños de letra', overflow.length === 0, overflow.join('; '));
+      await go('inicio');
+      doc.getElementById('menu-toggle').click(); check('Menú móvil accesible', doc.getElementById('menu-toggle').getAttribute('aria-expanded') === 'true' && !doc.getElementById('sidebar-backdrop').hidden);
+      doc.getElementById('close-menu').click(); check('Cierre del menú móvil', doc.getElementById('menu-toggle').getAttribute('aria-expanded') === 'false' && doc.getElementById('sidebar-backdrop').hidden);
+      await go('preparacion'); doc.querySelector('[data-task]').click(); await wait(350);
+      await go('documentos'); doc.getElementById('reset-button').click(); check('Borrado requiere acción explícita', doc.getElementById('reset-dialog').open); doc.getElementById('cancel-reset').click(); check('Cancelar conserva el avance', JSON.parse(saved.get(key)).completed.length === 1);
+      doc.getElementById('reset-button').click(); doc.getElementById('confirm-reset').click(); await wait(350); const reset = JSON.parse(saved.get(key)); check('Borrado limpia tareas, notas y respuestas', reset.completed.length === 0 && Object.keys(reset.notes).length === 0 && Object.keys(reset.answers).length === 0);
+      await go('seccion-inexistente'); check('Ruta desconocida ofrece volver al inicio', doc.querySelector('h1').textContent.includes('no está en la guía'));
+      check('Sin errores de JavaScript', errors.length === 0, errors.join('; '));
+      frame.style.width = '1440px'; while (doc.documentElement.dataset.font !== 'normal') doc.getElementById('font-toggle').click(); await go('inicio');
+    } catch (error) { record('Ejecución de las pruebas', false, error.stack || String(error)); }
+    const failed = results.filter(result => !result.ok).length;
+    document.getElementById('summary').textContent = `${results.length - failed}/${results.length} comprobaciones correctas · ${failed} errores`;
+    document.body.dataset.testStatus = failed ? 'failed' : 'passed';
+    window.testResults = results;
+  })();
+  </script>
+</body></html>
